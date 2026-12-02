@@ -122,6 +122,9 @@ src/app/
 
 ## Phase 7 : temps réel
 
+> Reporté : le WebSocket est volontairement commenté côté API (`/ws/:username`) et côté webapp
+> depuis le 01/12/2026. À réactiver d'abord côté API avant de le brancher sur mobile.
+
 - [ ] WebSocket vers `wss://…/ws/:username?token=` ; `new_articles` déclenche un refetch
 - [ ] Fermer la socket en arrière-plan, reconnecter et refetch au retour (`AppState`)
 - [ ] Reconnexion avec backoff
