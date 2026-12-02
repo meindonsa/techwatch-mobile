@@ -1,0 +1,164 @@
+# Plan : TechWatch mobile (Expo / React Native)
+
+Ce fichier est la feuille de route de l'app mobile. Il est modifiable : ajoute, retire ou
+reformule des tâches librement. Une tâche terminée est cochée (`[x]`) au fur et à mesure de
+l'avancement.
+
+- Webapp de référence : https://github.com/meindonsa/techwatch-webapp
+- API : https://github.com/meindonsa/techwatch-api (voir `API.md` dans le projet Claude)
+- Stack : Expo SDK 58, Expo Router, React 19.3, React Native 0.88, TypeScript
+- Conventions : Conventional Commits, branches `borisaxel/…`, `npx expo install <paquet>` pour
+  toute dépendance, `npx expo lint` et `npx tsc --noEmit` avant de déclarer une tâche terminée.
+
+## Décisions à prendre
+
+- [ ] **Styles** : `StyleSheet` + tokens (plus sûr) ou NativeWind (retrouve Tailwind, compatibilité
+      avec Tailwind 4 à valider).
+- [ ] **Navigation** : onglet Sources dédié, ou puces en haut de l'accueil comme sur la webapp mobile.
+- [ ] **Push** : dans le périmètre, ou seulement le WebSocket quand l'app est ouverte.
+- [ ] **OAuth** : paramètre côté API (redirection vers le scheme de l'app) ou page relais sur la webapp.
+- [ ] **Filtre** `ALL/GAMING/TECH/CYBERSECURITY` (store `filter` de la webapp, pas vu utilisé dans
+      les écrans) : le reprendre ou l'ignorer.
+- [ ] **Identifiants** `com.meindonsa.techwatch` (iOS `bundleIdentifier`, Android `package`) : à
+      confirmer avant la première publication, ils sont difficiles à changer ensuite.
+
+## Correspondance webapp → mobile
+
+| Webapp (Vue) | Mobile (Expo) |
+| --- | --- |
+| `shared/api/*Service.ts` + types | Copiés presque tels quels (axios fonctionne en RN) |
+| `axiosInstance.ts` (X-App-Token, Bearer, refresh sur 401) | Même logique, `window.location` devient `router.replace('/login')` |
+| `localStorage` (tokens, user) | `expo-secure-store` |
+| Pinia `user` / `article` | Contexte d'auth + TanStack Query |
+| Vue Router + garde `requiresAuth` | Expo Router, groupes `(auth)` / `(app)`, `Stack.Protected` |
+| `Paginator` | Scroll infini (`useInfiniteQuery`, `index`/`size`, réponse `{objects, total}`) |
+| Rail ou strip « Sources » | Onglet Sources + formulaire d'ajout en modale |
+| `v-html` du résumé | `react-native-render-html` (contenu à assainir) |
+| Boxicons | `@expo/vector-icons` |
+| Tailwind + tokens `--color-*` | Même palette dans `theme.ts` |
+| Fraunces + Inter | `@expo-google-fonts/fraunces` et `inter` via `expo-font` |
+
+## Structure d'écrans visée
+
+```
+src/app/
+  _layout.tsx            providers + garde d'auth
+  (auth)/  login, register, forgot-password, reset-password
+  (app)/(tabs)/  index (Accueil), articles, sources, profile
+  (app)/article/[id].tsx
+  (app)/source/[id].tsx  articles d'une source
+  (app)/add-source.tsx   modale
+```
+
+## Phase 0 : préparation
+
+- [x] Supprimer le code de démo (écrans, composants, `reset-project`, images du template)
+- [x] Réduire `_layout.tsx` et `index.tsx` à un squelette minimal
+- [x] Fixer `userInterfaceStyle` sur `dark` (la webapp est uniquement sombre)
+- [x] Retirer `web.output: server` et passer le fond du splash sur `#12151C`
+- [x] Définir `name`, `ios.bundleIdentifier`, `android.package` (scheme `techwatchmobile` conservé)
+- [x] Créer `.env.example` (`EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_API_SECRET_TOKEN`) et ignorer `.env`
+- [x] Retirer les dépendances inutilisées (`@expo/ui`, `expo-glass-effect`, `expo-device`, `expo-symbols`)
+- [x] `npx tsc --noEmit` passe
+- [ ] Configurer ESLint : `npx expo lint` propose de le faire automatiquement, mais l'accès réseau
+      nécessaire n'était pas disponible lors de la phase 0, à lancer en local
+- [ ] Vérifier `npx expo start` sur un appareil ou un émulateur (non testé lors de la phase 0)
+
+## Phase 1 : fondations
+
+- [ ] Thème : tokens de `CONTEXT/UI.md` de la webapp (`#12151C`, `#1A1E27`, `#262B36`, `#E8EAF0`,
+      `#8B93A7`, `#FF7A33`, `#5FD98A`, danger `#F0554D`)
+- [ ] Polices Fraunces (titres) et Inter (UI) avec `expo-font`
+- [ ] Composants de base : Button, Input, ConfirmDialog, Skeleton, ArticleItem
+- [ ] Client API (axios) : en-têtes `X-App-Token` et `Authorization`, refresh sur 401, file d'attente
+      pendant un refresh
+- [ ] Stockage sécurisé des tokens et de l'utilisateur (`expo-secure-store`)
+- [ ] Session : contexte d'auth + redirection selon l'état de connexion (`Stack.Protected`)
+- [ ] TanStack Query en place
+
+## Phase 2 : authentification email / mot de passe
+
+- [ ] Login
+- [ ] Register
+- [ ] Mot de passe oublié
+- [ ] Réinitialisation du mot de passe
+- [ ] Règles de mot de passe (12+ caractères, majuscule, minuscule, chiffre, spécial) et indicateur de force
+- [ ] Gestion des erreurs API et du 429
+
+## Phase 3 : lecture
+
+- [ ] Accueil (5 derniers articles)
+- [ ] Articles en scroll infini
+- [ ] Recherche (`searchKey`)
+- [ ] Détail d'un article (résumé HTML rendu et assaini)
+- [ ] Lien « Lire l'original » avec `expo-web-browser`
+- [ ] Pull-to-refresh, états vides et erreurs, skeletons
+
+## Phase 4 : sources
+
+- [ ] Liste des sources
+- [ ] Ajout d'une source (validation `isUrl`, détection RSS côté API)
+- [ ] Désabonnement avec confirmation
+- [ ] Écran « articles d'une source » (`/articles/:username/feed/:feedId`)
+
+## Phase 5 : profil
+
+- [ ] Affichage et modification du nom
+- [ ] Changement de mot de passe (message dédié pour un compte OAuth sans mot de passe)
+- [ ] Déconnexion
+- [ ] Suppression du compte
+
+> **Fin de la phase 5 : MVP équivalent à la webapp, sans OAuth ni temps réel.**
+
+## Phase 6 : OAuth Google / GitHub (touche l'API)
+
+- [ ] API : redirection mobile après le callback (`techwatchmobile://oauth/callback?code=…`)
+- [ ] App : `WebBrowser.openAuthSessionAsync` puis `POST /auth/oauth/exchange`
+- [ ] Liste des comptes liés dans le profil (`GET /users/me/oauth`)
+- [ ] Liaison depuis le profil (`POST /users/me/oauth/:provider/start`) et retour `?linked=` / `?link_error=`
+- [ ] Dissociation (`DELETE /users/me/oauth/:provider`)
+- [ ] Messages d'erreur OAuth (reprendre `oauthErrors.ts`)
+- [ ] Tester en development build (le scheme diffère dans Expo Go)
+
+## Phase 7 : temps réel
+
+> Reporté : le WebSocket est volontairement commenté côté API (`/ws/:username`) et côté webapp
+> depuis le 01/12/2026. À réactiver d'abord côté API avant de le brancher sur mobile.
+
+- [ ] WebSocket vers `wss://…/ws/:username?token=` ; `new_articles` déclenche un refetch
+- [ ] Fermer la socket en arrière-plan, reconnecter et refetch au retour (`AppState`)
+- [ ] Reconnexion avec backoff
+- [ ] (Optionnel) Notifications push avec `expo-notifications` : table de tokens d'appareils et
+      envoi depuis le cron côté API
+
+## Phase 8 : finitions et release
+
+- [ ] Cache hors ligne (persistance TanStack Query)
+- [ ] Icône, icône adaptative Android et splash aux couleurs de la marque (logo RSS orange)
+- [ ] Accessibilité (labels, tailles de police, contrastes)
+- [ ] Profils EAS (`development`, `preview`, `production`) et variables d'environnement par profil
+- [ ] Tests
+- [ ] Publication sur les stores
+
+## Changements côté API à prévoir
+
+- [ ] Redirection OAuth vers l'app mobile (phase 6)
+- [ ] Lien de réinitialisation de mot de passe : garder le reset sur le web au début, ou
+      configurer Universal Links / App Links
+- [ ] (Si push retenu) table de tokens d'appareils et envoi depuis le cron
+- [ ] Documenter dans `API.md` les routes utilisées par la webapp mais absentes du tableau :
+      `GET/PATCH/DELETE /users/me`, `PATCH /users/me/password`, `GET /articles/:id`,
+      `POST /auth/forgot-password`, `POST /auth/reset-password`
+
+## Points d'attention
+
+- `X-App-Token` : dans un bundle mobile le secret est extractable (comme `VITE_` côté webapp).
+  C'est de l'identification d'application, pas de la sécurité.
+- Refresh du token : la webapp n'empêche pas plusieurs refresh simultanés, mettre les requêtes en
+  file sur mobile.
+- Développement local en HTTP : Android bloque le trafic en clair (`expo-build-properties` ou
+  tunnel HTTPS).
+- Bugs de la webapp à ne pas copier : les puces de sources pointent vers `/feed/:id` (route
+  inexistante) et le login fait `router.push('/home')` alors que l'accueil est `/`.
+- `AGENTS.md` : lire la doc Expo SDK 58 avant tout code touchant Expo ou React Native, et vérifier
+  la compatibilité des bibliothèques (NativeWind, etc.).
