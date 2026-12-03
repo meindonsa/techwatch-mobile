@@ -12,8 +12,8 @@ l'avancement.
 
 ## Décisions à prendre
 
-- [ ] **Styles** : `StyleSheet` + tokens (plus sûr) ou NativeWind (retrouve Tailwind, compatibilité
-      avec Tailwind 4 à valider).
+- [x] **Styles** : `StyleSheet` + tokens de thème, écrits à la main, sans bibliothèque de style
+      (ni NativeWind ni autre). Décision du 02/12/2026.
 - [ ] **Navigation** : onglet Sources dédié, ou puces en haut de l'accueil comme sur la webapp mobile.
 - [ ] **Push** : dans le périmètre, ou seulement le WebSocket quand l'app est ouverte.
 - [ ] **OAuth** : paramètre côté API (redirection vers le scheme de l'app) ou page relais sur la webapp.
@@ -35,7 +35,7 @@ l'avancement.
 | Rail ou strip « Sources » | Onglet Sources + formulaire d'ajout en modale |
 | `v-html` du résumé | `react-native-render-html` (contenu à assainir) |
 | Boxicons | `@expo/vector-icons` |
-| Tailwind + tokens `--color-*` | Même palette dans `theme.ts` |
+| Tailwind + tokens `--color-*` | Même palette dans `theme.ts`, styles écrits à la main avec `StyleSheet` |
 | Fraunces + Inter | `@expo-google-fonts/fraunces` et `inter` via `expo-font` |
 
 ## Structure d'écrans visée
@@ -161,4 +161,5 @@ src/app/
 - Bugs de la webapp à ne pas copier : les puces de sources pointent vers `/feed/:id` (route
   inexistante) et le login fait `router.push('/home')` alors que l'accueil est `/`.
 - `AGENTS.md` : lire la doc Expo SDK 58 avant tout code touchant Expo ou React Native, et vérifier
-  la compatibilité des bibliothèques (NativeWind, etc.).
+  la compatibilité des bibliothèques.
+- Peu de dépendances : pour le style, uniquement `StyleSheet` et des tokens maison.
