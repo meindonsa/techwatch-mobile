@@ -18,6 +18,10 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Idea
+.idea
+.vscode
+
 # Metro
 .metro-health-check*
 
