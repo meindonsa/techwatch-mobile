@@ -78,12 +78,20 @@ src/app/
 
 ## Phase 2 : authentification email / mot de passe
 
-- [ ] Login
-- [ ] Register
-- [ ] Mot de passe oublié
-- [ ] Réinitialisation du mot de passe
-- [ ] Règles de mot de passe (12+ caractères, majuscule, minuscule, chiffre, spécial) et indicateur de force
-- [ ] Gestion des erreurs API et du 429
+- [x] Login (`src/app/(auth)/login.tsx`) : validation, erreurs de l'API, lien « Mot de passe oublié ? »
+- [x] Register (`register.tsx`) : comme la webapp, le compte créé revient sur le login avec l'email
+      prérempli et un message de confirmation
+- [x] Mot de passe oublié (`forgot-password.tsx`) : état « lien envoyé », renvoi bloqué 60 s
+- [x] Réinitialisation du mot de passe (`reset-password.tsx`) : accepte le token d'un lien profond
+      (`techwatchmobile://reset-password?token=…`) ou le lien/code de l'email collé dans le champ
+- [x] Règles de mot de passe (12+ caractères, majuscule, minuscule, chiffre, spécial) et indicateur de force
+- [x] Gestion des erreurs API et du 429 (message de l'API, ou texte de repli ; réseau coupé signalé)
+- [ ] Boutons OAuth Google / GitHub sur login et register : phase 6
+- [ ] Lien de l'email de reset : il ouvre la webapp dans le navigateur (voir « Changements côté API »).
+      En attendant, l'utilisateur colle le lien ou le code reçu dans l'écran de réinitialisation
+- [ ] Vérifier sur un appareil ou un émulateur : clavier (champs masqués ou non), enchaînement des champs,
+      gestionnaire de mots de passe, écran initial du groupe `(auth)` (phase 2 vérifiée par `tsc`, l'export
+      du bundle Android et des tests de la logique pure, mais pas lancée sur un appareil)
 
 ## Phase 3 : lecture
 
