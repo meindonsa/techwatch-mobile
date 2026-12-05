@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useState, type Ref } from 'react';
+import { Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { colors, fontSize, fonts, hitTarget, radius, spacing } from '@/constants/theme';
@@ -7,10 +7,12 @@ import { colors, fontSize, fonts, hitTarget, radius, spacing } from '@/constants
 export type InputProps = TextInputProps & {
   label?: string;
   error?: string | null;
+  /** Référence du TextInput, pour passer d'un champ au suivant avec `focus()`. */
+  inputRef?: Ref<TextInputInstance>;
 };
 
 /** Champ de saisie. Avec `secureTextEntry`, un bouton « Afficher / Masquer » est ajouté. */
-export function Input({ label, error, secureTextEntry, style, onFocus, onBlur, ...rest }: InputProps) {
+export function Input({ label, error, inputRef, secureTextEntry, style, onFocus, onBlur, ...rest }: InputProps) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   const isPassword = Boolean(secureTextEntry);
@@ -24,6 +26,7 @@ export function Input({ label, error, secureTextEntry, style, onFocus, onBlur, .
       ) : null}
       <View style={[styles.field, focused && styles.fieldFocused, error ? styles.fieldError : null]}>
         <TextInput
+          ref={inputRef}
           accessibilityLabel={label}
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.accent}
