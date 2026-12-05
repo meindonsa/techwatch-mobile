@@ -1,35 +1,103 @@
-import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { colors, spacing } from '@/constants/theme';
+import { AuthLayout } from '@/components/auth-layout';
+import { AuthLink } from '@/components/auth-link';
+import { Button } from '@/components/button';
+import { Input } from '@/components/input';
+import { Notice } from '@/components/notice';
+import { spacing } from '@/constants/theme';
+import { auth } from '@/lib/auth';
+import { getErrorMessage } from '@/lib/errors';
+import { isValidEmail } from '@/lib/validation';
 
-// Écran provisoire : remplacé par le vrai formulaire de connexion en phase 2.
 export default function LoginScreen() {
+  // Après une inscription réussie, l'écran reçoit ?registered=1&email=… (voir register.tsx).
+  const params = useLocalSearchParams<{ registered?: string; email?: string }>();
+  const [email, setEmail] = useState(params.email ?? '');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const passwordRef = useRef<TextInputInstance>(null);
+
+  async function handleLogin() {
+    if (loading) return;
+    if (!isValidEmail(email)) {
+      setError('Saisis une adresse email valide');
+      return;
+    }
+    if (!password) {
+      setError('Saisis ton mot de passe');
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
+      // En cas de succès, la session change et Stack.Protected ouvre l'app : pas de navigation ici.
+      await auth.login(email.trim(), password);
+    } catch (e) {
+      setError(getErrorMessage(e, 'Une erreur est survenue lors de la connexion'));
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <SafeAreaView style={styles.screen}>
-      <View style={styles.content}>
-        <AppText variant="title">Tech-watch</AppText>
-        <AppText color="textMuted" style={styles.subtitle}>
-          Connexion : à venir (phase 2).
-        </AppText>
+    <AuthLayout title="Content de te revoir" subtitle="Connecte-toi pour retrouver tes flux">
+      {params.registered === '1' && !error ? (
+        <Notice tone="success" message="Compte créé. Connecte-toi avec ton email et ton mot de passe." />
+      ) : null}
+
+      <Input
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        placeholder="ton@email.com"
+        keyboardType="email-address"
+        autoComplete="email"
+        textContentType="username"
+        returnKeyType="next"
+        editable={!loading}
+        onSubmitEditing={() => passwordRef.current?.focus()}
+      />
+      <View>
+        <Input
+          inputRef={passwordRef}
+          label="Mot de passe"
+          value={password}
+          onChangeText={setPassword}
+          placeholder="••••••••"
+          secureTextEntry
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="go"
+          editable={!loading}
+          onSubmitEditing={handleLogin}
+        />
+        <View style={styles.forgot}>
+          <AuthLink href="/forgot-password">Mot de passe oublié ?</AuthLink>
+        </View>
       </View>
-    </SafeAreaView>
+
+      {error ? <Notice message={error} /> : null}
+
+      <Button title="Se connecter" loading={loading} onPress={handleLogin} />
+
+      <AppText variant="small" color="textMuted" style={styles.footer}>
+        Pas encore de compte ? <AuthLink href="/register" replace>Créer un compte</AuthLink>
+      </AppText>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg,
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
-  },
-  subtitle: {
+  forgot: {
+    alignItems: 'flex-end',
     marginTop: spacing.sm,
+  },
+  footer: {
+    textAlign: 'center',
   },
 });
