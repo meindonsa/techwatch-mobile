@@ -1,6 +1,7 @@
 import * as WebBrowser from 'expo-web-browser';
 
 import { API_BASE_URL } from '@/lib/config';
+import { readQuery } from '@/lib/query-string';
 import type { OAuthProvider } from '@/lib/api/types';
 
 /**
@@ -14,22 +15,6 @@ export const OAUTH_PROVIDERS: Record<OAuthProvider, { label: string }> = {
   google: { label: 'Google' },
   github: { label: 'GitHub' },
 };
-
-/** Lit les paramètres d'une adresse (`new URL().searchParams` n'est pas fiable sur React Native). */
-export function readQuery(url: string): Record<string, string> {
-  const query = url.split('#')[0].split('?')[1] ?? '';
-  const params: Record<string, string> = {};
-  for (const pair of query.split('&')) {
-    if (!pair) continue;
-    const [rawKey, rawValue = ''] = pair.split('=');
-    try {
-      params[decodeURIComponent(rawKey)] = decodeURIComponent(rawValue.replace(/\+/g, ' '));
-    } catch {
-      // Paramètre mal encodé : ignoré.
-    }
-  }
-  return params;
-}
 
 export type OAuthLoginResult =
   | { status: 'success'; code: string }
