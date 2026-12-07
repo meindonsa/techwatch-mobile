@@ -95,12 +95,21 @@ src/app/
 
 ## Phase 3 : lecture
 
-- [ ] Accueil (5 derniers articles)
-- [ ] Articles en scroll infini
-- [ ] Recherche (`searchKey`)
-- [ ] Détail d'un article (résumé HTML rendu et assaini)
-- [ ] Lien « Lire l'original » avec `expo-web-browser`
-- [ ] Pull-to-refresh, états vides et erreurs, skeletons
+- [x] Accueil (5 derniers articles)
+- [x] Articles en scroll infini
+- [x] Recherche (`searchKey`, anti-rebond 350 ms)
+- [x] Détail d'un article (résumé HTML rendu et assaini)
+- [x] Lien « Lire l'original » avec `expo-web-browser`
+- [x] Pull-to-refresh, états vides et erreurs, skeletons
+- [ ] Vérifié sur appareil ou émulateur (`npx expo start`) : à faire de ton côté
+
+Décisions de la phase :
+
+- Cache et pagination **sans TanStack Query** : hook maison `usePagedList` (reducer pur + cache mémoire LRU, affichage immédiat puis rafraîchissement en arrière-plan).
+- Le HTML des résumés (flux tiers) est rendu par un parseur maison à liste blanche, sans WebView ; seuls les liens http(s) et mailto sont gardés.
+- Recherche uniquement dans l'onglet Articles.
+- Barre d'onglets sans icônes (pas de bibliothèque d'icônes) : Accueil, Articles, Profil. Le Profil garde la déconnexion provisoire jusqu'à la phase 5.
+- Le cache est vidé à la déconnexion.
 
 ## Phase 4 : sources
 
