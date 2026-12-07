@@ -3,6 +3,7 @@ import type {
   AuthResponse,
   ForgotPasswordRequest,
   LoginRequest,
+  OAuthAccounts,
   RegisterRequest,
   ResetPasswordRequest,
   UpdatePasswordRequest,
@@ -29,6 +30,8 @@ export const usersApi = {
 
   updatePassword: (data: UpdatePasswordRequest) =>
     request('/users/me/password', { method: 'PATCH', body: data }),
+
+  getOAuthAccounts: (signal?: AbortSignal) => request<OAuthAccounts>('/users/me/oauth', { signal }),
 
   deleteAccount: () => request('/users/me', { method: 'DELETE' }),
 };
