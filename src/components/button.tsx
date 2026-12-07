@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Icon, type IconName } from '@/components/icon';
 import { colors, hitTarget, radius, spacing, type ColorName } from '@/constants/theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -9,6 +10,8 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   title: string;
   variant?: ButtonVariant;
   loading?: boolean;
+  /** Icône à gauche du libellé. */
+  icon?: IconName;
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -24,6 +27,7 @@ export function Button({
   title,
   variant = 'primary',
   loading = false,
+  icon,
   fullWidth = true,
   disabled,
   style,
@@ -49,9 +53,12 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={colors[labelColor[variant]]} />
       ) : (
-        <AppText variant="label" color={labelColor[variant]}>
-          {title}
-        </AppText>
+        <View style={styles.content}>
+          {icon ? <Icon name={icon} size={20} color={labelColor[variant]} /> : null}
+          <AppText variant="label" color={labelColor[variant]}>
+            {title}
+          </AppText>
+        </View>
       )}
     </Pressable>
   );
@@ -65,6 +72,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   fullWidth: {
     alignSelf: 'stretch',

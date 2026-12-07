@@ -8,6 +8,7 @@ import { AuthLink } from '@/components/auth-link';
 import { Button } from '@/components/button';
 import { Input } from '@/components/input';
 import { Notice } from '@/components/notice';
+import { OAuthButtons } from '@/components/oauth-buttons';
 import { spacing } from '@/constants/theme';
 import { auth } from '@/lib/auth';
 import { getErrorMessage } from '@/lib/errors';
@@ -84,6 +85,8 @@ export default function LoginScreen() {
       {error ? <Notice message={error} /> : null}
 
       <Button title="Se connecter" loading={loading} onPress={handleLogin} />
+
+      <OAuthButtons disabled={loading} onError={setError} />
 
       <AppText variant="small" color="textMuted" style={styles.footer}>
         Pas encore de compte ? <AuthLink href="/register" replace>Créer un compte</AuthLink>

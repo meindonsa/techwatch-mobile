@@ -82,11 +82,13 @@ export type PageParams = {
   size?: number;
 };
 
+export type OAuthProvider = 'google' | 'github';
+
 /** `GET /users/me/oauth` : `hasPassword` sert à savoir si l'on peut changer le mot de passe. */
 export interface OAuthAccounts {
   hasPassword: boolean;
   providers: {
-    provider: 'google' | 'github';
+    provider: OAuthProvider;
     configured: boolean;
     linked: boolean;
     email: string | null;

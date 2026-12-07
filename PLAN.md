@@ -18,7 +18,7 @@ l'avancement.
       Décision du 07/12/2026 (la phase 3 avait d'abord été livrée avec des hooks maison, remplacés).
 - [ ] **Navigation** : onglet Sources dédié, ou puces en haut de l'accueil comme sur la webapp mobile.
 - [ ] **Push** : dans le périmètre, ou seulement le WebSocket quand l'app est ouverte.
-- [ ] **OAuth** : paramètre côté API (redirection vers le scheme de l'app) ou page relais sur la webapp.
+- [x] **OAuth** : paramètre côté API (redirection vers le scheme de l'app), pas de page relais. Décision du 07/12/2026 (API : branche `borisaxel/oauth-mobile-redirect`).
 - [ ] **Filtre** `ALL/GAMING/TECH/CYBERSECURITY` (store `filter` de la webapp, pas vu utilisé dans
       les écrans) : le reprendre ou l'ignorer.
 - [ ] **Identifiants** `com.meindonsa.techwatch` (iOS `bundleIdentifier`, Android `package`) : à
@@ -151,13 +151,20 @@ Notes de la phase :
 
 ## Phase 6 : OAuth Google / GitHub (touche l'API)
 
-- [ ] API : redirection mobile après le callback (`techwatchmobile://oauth/callback?code=…`)
-- [ ] App : `WebBrowser.openAuthSessionAsync` puis `POST /auth/oauth/exchange`
-- [ ] Liste des comptes liés dans le profil (`GET /users/me/oauth`)
-- [ ] Liaison depuis le profil (`POST /users/me/oauth/:provider/start`) et retour `?linked=` / `?link_error=`
-- [ ] Dissociation (`DELETE /users/me/oauth/:provider`)
-- [ ] Messages d'erreur OAuth (reprendre `oauthErrors.ts`)
-- [ ] Tester en development build (le scheme diffère dans Expo Go)
+- [x] API : redirection mobile après le callback (`GET /auth/:provider?client=mobile`, puis `techwatchmobile://oauth/callback?code=…`) ; branche `borisaxel/oauth-mobile-redirect` de `techwatch-api`, **à merger et déployer avant de tester**
+- [x] App : `WebBrowser.openAuthSessionAsync` puis `POST /auth/oauth/exchange` (boutons « Continuer avec Google / GitHub » sur login et register)
+- [x] Liste des comptes liés dans le profil (`GET /users/me/oauth`)
+- [x] Liaison depuis le profil (`POST /users/me/oauth/:provider/start` avec `client: 'mobile'`) et retour `/link?linked=` / `?link_error=`
+- [x] Dissociation (`DELETE /users/me/oauth/:provider`, bouton désactivé s'il ne reste pas d'autre moyen de connexion)
+- [x] Messages d'erreur OAuth (repris de `oauthErrors.ts`, dans `src/lib/oauth-errors.ts`)
+- [ ] Tester en development build (le scheme `techwatchmobile://` n'existe pas dans Expo Go) : à faire de ton côté
+
+Décisions de la phase :
+
+- L'app n'envoie jamais l'URL de retour : l'API n'utilise que `MOBILE_REDIRECT_URI` (défaut `techwatchmobile://oauth`), ce qui évite une redirection ouverte.
+- Les URL de retour déclarées chez Google et GitHub ne changent pas : elles pointent toujours vers l'API.
+- Pour essayer dans Expo Go, définir côté API `MOBILE_REDIRECT_URI=exp://<ip>:8081/--/oauth` et changer `OAUTH_REDIRECT_URI` dans `src/lib/oauth.ts`.
+- Une connexion OAuth consomme 3 requêtes de la limite `/auth/*` (10 par minute).
 
 ## Phase 7 : temps réel
 

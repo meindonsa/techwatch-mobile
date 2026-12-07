@@ -8,6 +8,7 @@ import { AuthLink } from '@/components/auth-link';
 import { Button } from '@/components/button';
 import { Input } from '@/components/input';
 import { Notice } from '@/components/notice';
+import { OAuthButtons } from '@/components/oauth-buttons';
 import { PasswordStrength } from '@/components/password-strength';
 import { auth } from '@/lib/auth';
 import { getErrorMessage } from '@/lib/errors';
@@ -97,6 +98,8 @@ export default function RegisterScreen() {
       {error ? <Notice message={error} /> : null}
 
       <Button title="S'inscrire" loading={loading} onPress={handleRegister} />
+
+      <OAuthButtons disabled={loading} onError={setError} />
 
       <AppText variant="small" color="textMuted" style={styles.footer}>
         Déjà inscrit ? <AuthLink href="/login" replace>Se connecter</AuthLink>
