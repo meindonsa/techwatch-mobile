@@ -11,7 +11,8 @@ export type AppTextProps = TextProps & {
 
 /** Texte de l'app : titres en Fraunces (serif éditoriale), le reste en Inter. */
 export function AppText({ variant = 'body', color = 'text', style, ...rest }: AppTextProps) {
-  return <Text style={[styles[variant], { color: colors[color] }, style]} {...rest} />;
+  // Le texte suit la taille de police du système, plafonnée pour que les hauteurs fixes (boutons, onglets) tiennent.
+  return <Text maxFontSizeMultiplier={1.5} style={[styles[variant], { color: colors[color] }, style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({

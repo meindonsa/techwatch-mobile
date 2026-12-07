@@ -1,3 +1,4 @@
+import { queryPersister } from '@/lib/query-persister';
 import { queryClient } from '@/lib/query-client';
 import * as storage from '@/lib/storage';
 import type { User } from '@/lib/api/types';
@@ -103,6 +104,7 @@ export const session = {
     setState({ user: null, accessToken: null, refreshToken: null });
     // Les articles en cache appartiennent à l'utilisateur qui se déconnecte.
     queryClient.clear();
+    queryPersister.removeClient();
     await Promise.all([
       storage.removeItem(KEYS.user),
       storage.removeItem(KEYS.accessToken),
