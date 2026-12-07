@@ -47,6 +47,17 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Suis tes sites préférés : les articles de leurs flux RSS/Atom, au même endroit."
+    "description": "Suis tes sites préférés : les articles de leurs flux RSS/Atom, au même endroit.",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "73d517c4-33ef-4b40-82f5-03db0c0e02d4"
+      }
+    },
+    "owner": "bboris_axel"
   }
 }
