@@ -136,10 +136,16 @@ Décisions de la phase :
 
 ## Phase 5 : profil
 
-- [ ] Affichage et modification du nom
-- [ ] Changement de mot de passe (message dédié pour un compte OAuth sans mot de passe)
-- [ ] Déconnexion
-- [ ] Suppression du compte
+- [x] Affichage et modification du nom (modification en place, mise à jour de la session)
+- [x] Changement de mot de passe (mêmes règles et messages que la webapp ; message dédié pour un compte OAuth sans mot de passe, via `GET /users/me/oauth`)
+- [x] Déconnexion
+- [x] Suppression du compte (confirmation, puis session vidée)
+- [ ] Vérifié sur appareil ou émulateur : à faire de ton côté (clavier sur le formulaire, suppression d'un compte de test)
+
+Notes de la phase :
+
+- La liste des comptes liés et la liaison Google/GitHub du profil restent en phase 6.
+- Un compte sans mot de passe doit passer par « Mot de passe oublié » (comme sur la webapp).
 
 > **Fin de la phase 5 : MVP équivalent à la webapp, sans OAuth ni temps réel.**
 
