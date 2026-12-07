@@ -1,3 +1,4 @@
+import { listCache } from '@/lib/list-cache';
 import * as storage from '@/lib/storage';
 import type { User } from '@/lib/api/types';
 
@@ -100,6 +101,8 @@ export const session = {
 
   async clear() {
     setState({ user: null, accessToken: null, refreshToken: null });
+    // Les articles en cache appartiennent à l'utilisateur qui se déconnecte.
+    listCache.clear();
     await Promise.all([
       storage.removeItem(KEYS.user),
       storage.removeItem(KEYS.accessToken),
