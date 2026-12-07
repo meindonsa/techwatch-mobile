@@ -14,6 +14,8 @@ l'avancement.
 
 - [x] **Styles** : `StyleSheet` + tokens de thème, écrits à la main, sans bibliothèque de style
       (ni NativeWind ni autre). Décision du 02/12/2026.
+- [x] **Cache et pagination des listes** : TanStack Query (`useInfiniteQuery`, cache, pull-to-refresh).
+      Décision du 07/12/2026 (la phase 3 avait d'abord été livrée avec des hooks maison, remplacés).
 - [ ] **Navigation** : onglet Sources dédié, ou puces en haut de l'accueil comme sur la webapp mobile.
 - [ ] **Push** : dans le périmètre, ou seulement le WebSocket quand l'app est ouverte.
 - [ ] **OAuth** : paramètre côté API (redirection vers le scheme de l'app) ou page relais sur la webapp.
@@ -26,14 +28,15 @@ l'avancement.
 
 | Webapp (Vue) | Mobile (Expo) |
 | --- | --- |
-| `shared/api/*Service.ts` + types | Copiés presque tels quels (axios fonctionne en RN) |
-| `axiosInstance.ts` (X-App-Token, Bearer, refresh sur 401) | Même logique, `window.location` devient `router.replace('/login')` |
+| `shared/api/*Service.ts` + types | `src/lib/api/` : mêmes services et types, avec `fetch` natif (sans axios) |
+| `axiosInstance.ts` (X-App-Token, Bearer, refresh sur 401) | `src/lib/api/client.ts` : même logique ; en cas d'échec du refresh la session est vidée et `Stack.Protected` ferme les écrans |
 | `localStorage` (tokens, user) | `expo-secure-store` |
-| Pinia `user` / `article` | Contexte d'auth + TanStack Query |
+| Pinia `user` | Store de session externe (`src/lib/session.ts`) lu avec `useSession()` ; actions dans `src/lib/auth.ts` |
+| Pinia `article` | TanStack Query (`useInfiniteQuery` pour les listes, `useQuery` pour un article) |
 | Vue Router + garde `requiresAuth` | Expo Router, groupes `(auth)` / `(app)`, `Stack.Protected` |
 | `Paginator` | Scroll infini (`useInfiniteQuery`, `index`/`size`, réponse `{objects, total}`) |
 | Rail ou strip « Sources » | Onglet Sources + formulaire d'ajout en modale |
-| `v-html` du résumé | `react-native-render-html` (contenu à assainir) |
+| `v-html` du résumé | Parseur HTML maison à liste blanche (`src/lib/html.ts`) + `HtmlContent`, sans WebView |
 | Boxicons | `@expo/vector-icons` |
 | Tailwind + tokens `--color-*` | Même palette dans `theme.ts` |
 | Fraunces + Inter | `@expo-google-fonts/fraunces` et `inter` via `expo-font` |
@@ -66,15 +69,20 @@ src/app/
 
 ## Phase 1 : fondations
 
-- [ ] Thème : tokens de `CONTEXT/UI.md` de la webapp (`#12151C`, `#1A1E27`, `#262B36`, `#E8EAF0`,
-      `#8B93A7`, `#FF7A33`, `#5FD98A`, danger `#F0554D`)
-- [ ] Polices Fraunces (titres) et Inter (UI) avec `expo-font`
-- [ ] Composants de base : Button, Input, ConfirmDialog, Skeleton, ArticleItem
-- [ ] Client API (axios) : en-têtes `X-App-Token` et `Authorization`, refresh sur 401, file d'attente
-      pendant un refresh
-- [ ] Stockage sécurisé des tokens et de l'utilisateur (`expo-secure-store`)
-- [ ] Session : contexte d'auth + redirection selon l'état de connexion (`Stack.Protected`)
-- [ ] TanStack Query en place
+- [x] Thème : tokens de `CONTEXT/UI.md` de la webapp dans `src/constants/theme.ts` (couleurs, polices,
+      espacements, rayons, tailles), thème sombre uniquement
+- [x] Polices Fraunces (titres) et Inter (UI) via `@expo-google-fonts`, chargées dans le layout racine
+- [x] Composants de base dans `src/components/` : `AppText`, `Button`, `Input`, `ConfirmDialog`,
+      `Skeleton`, `ArticleItem` (+ `ArticleItemSkeleton`)
+- [x] Client API (`fetch`) : en-têtes `X-App-Token` et `Authorization`, refresh sur 401 avec un seul
+      refresh partagé entre les requêtes simultanées, gestion du 429 et des pannes réseau
+- [x] Stockage sécurisé des tokens et de l'utilisateur (`expo-secure-store`, repli `localStorage` sur le web)
+- [x] Session : store externe + redirection selon l'état de connexion (`Stack.Protected`,
+      groupes `(auth)` et `(app)` avec écrans provisoires)
+- [x] TanStack Query en place (`QueryClientProvider` dans le layout racine, cache vidé à la déconnexion)
+- [ ] Vérifier sur un appareil ou un émulateur : polices, splash, écrans provisoires, composants
+      (phase 1 vérifiée par `tsc`, l'export du bundle Android et des tests du client API sur
+      `fetch` simulé, mais pas lancée sur un appareil)
 
 ## Phase 2 : authentification email / mot de passe
 
@@ -105,11 +113,11 @@ src/app/
 
 Décisions de la phase :
 
-- Cache et pagination **sans TanStack Query** : hook maison `usePagedList` (reducer pur + cache mémoire LRU, affichage immédiat puis rafraîchissement en arrière-plan).
+- Cache et pagination avec **TanStack Query** (décision du 07/12/2026) : `useArticles` (`useInfiniteQuery`) et `useArticle` (`useQuery`, article affiché tout de suite depuis les listes déjà en cache). Les hooks maison de la première version ont été supprimés.
 - Le HTML des résumés (flux tiers) est rendu par un parseur maison à liste blanche, sans WebView ; seuls les liens http(s) et mailto sont gardés.
 - Recherche uniquement dans l'onglet Articles.
 - Barre d'onglets sans icônes (pas de bibliothèque d'icônes) : Accueil, Articles, Profil. Le Profil garde la déconnexion provisoire jusqu'à la phase 5.
-- Le cache est vidé à la déconnexion.
+- Le cache de requêtes est vidé à la déconnexion (`queryClient.clear()` dans `session.clear`), et les listes se rechargent quand l'app repasse au premier plan.
 
 ## Phase 4 : sources
 
