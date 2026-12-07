@@ -1,4 +1,8 @@
+import type { OAuthProvider } from '@/lib/api/types';
+import { ApiError } from '@/lib/api/client';
 import { usersApi } from '@/lib/api/users';
+import { getOAuthErrorMessage } from '@/lib/oauth-errors';
+import { openOAuthLogin } from '@/lib/oauth';
 import { session } from '@/lib/session';
 
 /**
@@ -10,6 +14,24 @@ export const auth = {
   async login(email: string, password: string) {
     const data = await usersApi.login({ email, password });
     await session.save(data);
+  },
+
+  /**
+   * Connexion avec Google ou GitHub : navigateur système, puis échange du code contre la session.
+   * Retourne un message à afficher quand la connexion échoue, `null` si elle réussit ou est annulée
+   * (la session change alors et `Stack.Protected` ouvre l'app).
+   */
+  async loginWithOAuth(provider: OAuthProvider): Promise<string | null> {
+    const result = await openOAuthLogin(provider);
+    if (result.status === 'cancelled') return null;
+    if (result.status === 'error') return getOAuthErrorMessage(result.code);
+    try {
+      await session.save(await usersApi.oauthExchange(result.code));
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) return getOAuthErrorMessage('invalid_code');
+      throw error;
+    }
+    return null;
   },
 
   /** Crée le compte sans connecter l'utilisateur (comme la webapp : il passe ensuite par le login). */

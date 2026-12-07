@@ -23,12 +23,15 @@ export class ApiError extends Error {
   readonly status: number;
   /** Secondes à attendre avant de réessayer (429), si l'API l'indique. */
   readonly retryAfter?: number;
+  /** Code applicatif de l'API (`last_login_method`, `provider_already_linked`…), quand elle en donne un. */
+  readonly code?: string;
 
-  constructor(status: number, message: string, retryAfter?: number) {
+  constructor(status: number, message: string, retryAfter?: number, code?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.retryAfter = retryAfter;
+    this.code = code;
   }
 
   get isNetworkError() {
@@ -97,14 +100,18 @@ async function toApiError(response: Response): Promise<ApiError> {
   const data = await readBody(response);
   const apiMessage =
     data && typeof data === 'object' && 'error' in data ? String((data as { error: unknown }).error) : null;
+  const apiCode =
+    data && typeof data === 'object' && typeof (data as { code?: unknown }).code === 'string'
+      ? (data as { code: string }).code
+      : undefined;
   const retryAfterHeader = Number.parseInt(response.headers.get('retry-after') ?? '', 10);
   const retryAfter = Number.isFinite(retryAfterHeader) ? retryAfterHeader : undefined;
 
   if (response.status === 429) {
     const wait = retryAfter ? ` Réessayez dans ${retryAfter} s.` : ' Réessayez dans un instant.';
-    return new ApiError(429, apiMessage ?? `Trop de requêtes.${wait}`, retryAfter);
+    return new ApiError(429, apiMessage ?? `Trop de requêtes.${wait}`, retryAfter, apiCode);
   }
-  return new ApiError(response.status, apiMessage ?? `Erreur ${response.status}`, retryAfter);
+  return new ApiError(response.status, apiMessage ?? `Erreur ${response.status}`, retryAfter, apiCode);
 }
 
 let refreshInFlight: Promise<string> | null = null;
