@@ -7,8 +7,8 @@ import { colors, spacing } from '@/constants/theme';
 import { useSession } from '@/hooks/use-session';
 import { auth } from '@/lib/auth';
 
-// Écran provisoire : remplacé par l'accueil (derniers articles) en phase 3.
-export default function HomeScreen() {
+// Écran provisoire : le profil complet arrive en phase 5 (pour l'instant : utilisateur + déconnexion).
+export default function ProfileScreen() {
   const { user } = useSession();
 
   return (
