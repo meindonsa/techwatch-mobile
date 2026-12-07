@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,11 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { LinkedAccounts } from '@/components/linked-accounts';
 import { PasswordForm } from '@/components/password-form';
 import { ProfileName } from '@/components/profile-name';
 import { colors, radius, spacing } from '@/constants/theme';
+import { useOAuthAccounts } from '@/hooks/use-oauth-accounts';
 import { useSession } from '@/hooks/use-session';
-import { usersApi } from '@/lib/api/users';
 import { auth } from '@/lib/auth';
 import { getErrorMessage } from '@/lib/errors';
 
@@ -36,11 +36,7 @@ export default function ProfileScreen() {
   }, []);
 
   // `hasPassword` : un compte créé via Google/GitHub n'a pas de mot de passe à changer.
-  const oauth = useQuery({
-    queryKey: ['oauth-accounts', username],
-    queryFn: ({ signal }) => usersApi.getOAuthAccounts(signal),
-    enabled: username !== '',
-  });
+  const oauth = useOAuthAccounts(username);
   const hasPassword = oauth.data?.hasPassword !== false;
 
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -107,6 +103,10 @@ export default function ProfileScreen() {
               utilise « Mot de passe oublié » sur la page de connexion.
             </AppText>
           )}
+        </Section>
+
+        <Section title="Comptes connectés">
+          <LinkedAccounts username={username} />
         </Section>
 
         <Section title="Session">
