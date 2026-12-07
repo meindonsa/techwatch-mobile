@@ -121,10 +121,18 @@ Décisions de la phase :
 
 ## Phase 4 : sources
 
-- [ ] Liste des sources
-- [ ] Ajout d'une source (validation `isUrl`, détection RSS côté API)
-- [ ] Désabonnement avec confirmation
-- [ ] Écran « articles d'une source » (`/articles/:username/feed/:feedId`)
+- [x] Icônes : `@expo/vector-icons` (Ionicons) via le composant `Icon`, utilisées dans la barre d'onglets
+- [x] Liste des sources (onglet Sources : nom, nombre d'articles, pull-to-refresh, squelettes, état vide)
+- [x] Ajout d'une source (modale `add-source`, validation `isSourceUrl` = `isUrl` de la webapp, détection RSS côté API)
+- [x] Désabonnement avec confirmation
+- [x] Écran « articles d'une source » (`/articles/:username/feed/:feedId`, défilement infini)
+- [ ] Vérifié sur appareil ou émulateur : à faire de ton côté (clavier de la modale, icônes des onglets)
+
+Décisions de la phase :
+
+- Onglet **Sources** dédié (choix par défaut de la décision « Navigation », modifiable).
+- L'adresse saisie sans protocole (`blog.exemple.com`) est envoyée en `https://…` ; la webapp envoyait le texte tel quel.
+- Après un ajout ou un désabonnement, les listes d'articles en cache sont rechargées.
 
 ## Phase 5 : profil
 
