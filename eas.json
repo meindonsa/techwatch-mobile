@@ -10,20 +10,20 @@
       "android": { "buildType": "apk" },
       "ios": { "simulator": false },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "http://192.168.1.88:3000"
+        "EXPO_PUBLIC_API_BASE_URL": "https://techwatch-api.onrender.com"
       }
     },
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://REMPLACER-PAR-L-URL-DE-L-API"
+        "EXPO_PUBLIC_API_BASE_URL": "https://techwatch-api.onrender.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://REMPLACER-PAR-L-URL-DE-L-API"
+        "EXPO_PUBLIC_API_BASE_URL": "https://techwatch-api.onrender.com"
       }
     }
   },
