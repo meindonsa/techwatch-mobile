@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsRestoring, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { sourcesApi } from '@/lib/api/sources';
 import type { Feed, NewSource } from '@/lib/api/types';
@@ -8,6 +8,8 @@ export const sourcesKey = (username: string) => ['sources', username] as const;
 
 /** Sources auxquelles l'utilisateur est abonné. */
 export function useSources(username: string) {
+  // Le cache gardé sur le disque est relu au lancement : tant qu'il ne l'est pas, on est en chargement.
+  const isRestoring = useIsRestoring();
   const query = useQuery({
     queryKey: sourcesKey(username),
     queryFn: ({ signal }) => sourcesApi.list(signal),
@@ -16,7 +18,7 @@ export function useSources(username: string) {
 
   return {
     sources: query.data ?? [],
-    loading: query.isPending && query.fetchStatus !== 'idle',
+    loading: query.isPending && (query.fetchStatus !== 'idle' || isRestoring),
     error: query.error ? getErrorMessage(query.error, 'Impossible de charger les sources pour le moment.') : null,
     refetch: query.refetch,
   };

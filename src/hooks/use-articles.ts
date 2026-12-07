@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useIsRestoring } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 
 import { articlesApi } from '@/lib/api/articles';
@@ -20,6 +20,7 @@ type Options = {
  * revient vide (protège d'un `total` incohérent).
  */
 export function useArticles({ username, size, search = '', feedId }: Options) {
+  const isRestoring = useIsRestoring();
   const query = useInfiniteQuery({
     queryKey: ['articles', username, { feedId: feedId ?? null, search, size }],
     initialPageParam: 0,
@@ -71,7 +72,7 @@ export function useArticles({ username, size, search = '', feedId }: Options) {
 
   return {
     items,
-    loading: query.isPending && query.fetchStatus !== 'idle',
+    loading: query.isPending && (query.fetchStatus !== 'idle' || isRestoring),
     refreshing,
     loadingMore: query.isFetchingNextPage,
     error: query.error ? getErrorMessage(query.error, 'Impossible de charger les articles pour le moment.') : null,

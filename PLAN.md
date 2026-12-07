@@ -187,11 +187,16 @@ Décisions de la phase :
 
 ## Phase 8 : finitions et release
 
-- [ ] Cache hors ligne (persistance TanStack Query)
-- [ ] Icône, icône adaptative Android et splash aux couleurs de la marque (logo RSS orange)
-- [ ] Accessibilité (labels, tailles de police, contrastes)
-- [ ] Profils EAS (`development`, `preview`, `production`) et variables d'environnement par profil
-- [ ] Tests
+- [x] Cache hors ligne (persistance TanStack Query) : fichier dans le dossier de cache, 24 h,
+      articles et sources uniquement, vidé à la déconnexion
+- [x] Icône, icône adaptative Android et splash aux couleurs de la marque (logo RSS orange)
+- [x] Accessibilité : contrastes vérifiés (AA, ≥ 4,5:1), police système plafonnée à 150 %,
+      écran d'erreur global (`ErrorBoundary`) ; labels des boutons-icônes en place depuis la phase 4
+- [x] Profils EAS (`development`, `preview`, `production`) et variables d'environnement par profil ;
+      HTTP en clair seulement en `development`
+- [x] Tests unitaires (`npm test`) : HTML, URL, formats, validation, mot de passe, token, query
+      string OAuth, client WebSocket
+- [ ] À vérifier sur appareil : cache hors ligne, icône/splash, OAuth, temps réel
 - [ ] Publication sur les stores
 
 ## Changements côté API à prévoir

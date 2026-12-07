@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import { useIsRestoring, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 
 import { ApiError } from '@/lib/api/client';
 import { articlesApi } from '@/lib/api/articles';
@@ -12,6 +12,7 @@ import { getErrorMessage } from '@/lib/errors';
  */
 export function useArticle(id: string | undefined) {
   const queryClient = useQueryClient();
+  const isRestoring = useIsRestoring();
   const numericId = Number(id);
   const validId = Number.isInteger(numericId) && numericId > 0;
 
@@ -37,7 +38,7 @@ export function useArticle(id: string | undefined) {
 
   return {
     article,
-    loading: validId && query.isPending && query.fetchStatus !== 'idle',
+    loading: validId && query.isPending && (query.fetchStatus !== 'idle' || isRestoring),
     error: notFound || !query.error ? null : getErrorMessage(query.error, "Impossible de charger l'article pour le moment."),
     notFound,
     retry: () => {
