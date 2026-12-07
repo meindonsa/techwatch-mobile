@@ -29,7 +29,27 @@ export const auth = {
     }
   },
 
+  /** Change le nom complet et met à jour l'utilisateur gardé en session. */
+  async updateName(fullName: string) {
+    const user = await usersApi.updateProfile({ full_name: fullName });
+    await session.setUser(user);
+  },
+
+  /** Recharge le profil (le nom a pu changer depuis un autre appareil). */
+  async refreshProfile() {
+    await session.setUser(await usersApi.getProfile());
+  },
+
+  /** Supprime le compte côté API, puis vide la session (le refresh token n'existe plus : pas de logout serveur). */
+  async deleteAccount() {
+    await usersApi.deleteAccount();
+    await session.clear();
+  },
+
   forgotPassword: (email: string) => usersApi.forgotPassword({ email }),
+
+  updatePassword: (currentPassword: string, newPassword: string) =>
+    usersApi.updatePassword({ currentPassword, newPassword }),
 
   resetPassword: (token: string, password: string) => usersApi.resetPassword({ token, password }),
 };
