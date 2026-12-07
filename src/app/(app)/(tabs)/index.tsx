@@ -7,9 +7,8 @@ import { ArticleList } from '@/components/article-list';
 import { Button } from '@/components/button';
 import { ScreenTitle } from '@/components/screen-title';
 import { colors, spacing } from '@/constants/theme';
-import { usePagedList } from '@/hooks/use-paged-list';
+import { useArticles } from '@/hooks/use-articles';
 import { useSession } from '@/hooks/use-session';
-import { articlesApi } from '@/lib/api/articles';
 import type { Article } from '@/lib/api/types';
 
 const HOME_SIZE = 5;
@@ -19,11 +18,7 @@ export default function HomeScreen() {
   const { user } = useSession();
   const username = user?.username ?? '';
 
-  const fetchPage = useCallback(
-    (params: { index: number; size: number }, signal: AbortSignal) => articlesApi.list(params, signal),
-    [],
-  );
-  const list = usePagedList<Article>({ cacheKey: `articles:${username}:home`, size: HOME_SIZE, fetchPage });
+  const list = useArticles({ username, size: HOME_SIZE });
 
   const openArticle = useCallback(
     (article: Article) => router.push({ pathname: '/article/[id]', params: { id: String(article.id) } }),

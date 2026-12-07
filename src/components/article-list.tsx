@@ -5,11 +5,11 @@ import { AppText } from '@/components/app-text';
 import { ArticleItem, ArticleItemSkeleton } from '@/components/article-item';
 import { Button } from '@/components/button';
 import { colors, spacing } from '@/constants/theme';
-import type { PagedList } from '@/hooks/use-paged-list';
+import type { ArticlesList } from '@/hooks/use-articles';
 import type { Article } from '@/lib/api/types';
 
 export type ArticleListProps = {
-  list: PagedList<Article>;
+  list: ArticlesList;
   onOpen: (article: Article) => void;
   header?: ReactElement | null;
   footer?: ReactElement | null;

@@ -8,9 +8,8 @@ import { Input } from '@/components/input';
 import { ScreenTitle } from '@/components/screen-title';
 import { colors, spacing } from '@/constants/theme';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { usePagedList } from '@/hooks/use-paged-list';
+import { useArticles } from '@/hooks/use-articles';
 import { useSession } from '@/hooks/use-session';
-import { articlesApi } from '@/lib/api/articles';
 import type { Article } from '@/lib/api/types';
 
 const PAGE_SIZE = 10;
@@ -22,16 +21,7 @@ export default function ArticlesScreen() {
   const [text, setText] = useState('');
   const search = useDebouncedValue(text.trim(), 350);
 
-  const fetchPage = useCallback(
-    (params: { index: number; size: number }, signal: AbortSignal) =>
-      articlesApi.list({ ...params, ...(search ? { searchKey: search } : {}) }, signal),
-    [search],
-  );
-  const list = usePagedList<Article>({
-    cacheKey: `articles:${username}:list:${search}`,
-    size: PAGE_SIZE,
-    fetchPage,
-  });
+  const list = useArticles({ username, size: PAGE_SIZE, search });
 
   const openArticle = useCallback(
     (article: Article) => router.push({ pathname: '/article/[id]', params: { id: String(article.id) } }),
