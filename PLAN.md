@@ -168,14 +168,22 @@ Décisions de la phase :
 
 ## Phase 7 : temps réel
 
-> Reporté : le WebSocket est volontairement commenté côté API (`/ws/:username`) et côté webapp
-> depuis le 01/12/2026. À réactiver d'abord côté API avant de le brancher sur mobile.
+> Le WebSocket était volontairement commenté côté API (`/ws/:username`) et côté webapp depuis le
+> 01/12/2026. Il est réactivé **côté API** par la branche `borisaxel/reactivate-websocket` (à merger
+> et déployer avant de tester). La webapp reste inchangée : son WebSocket reste désactivé.
 
-- [ ] WebSocket vers `wss://…/ws/:username?token=` ; `new_articles` déclenche un refetch
-- [ ] Fermer la socket en arrière-plan, reconnecter et refetch au retour (`AppState`)
-- [ ] Reconnexion avec backoff
-- [ ] (Optionnel) Notifications push avec `expo-notifications` : table de tokens d'appareils et
-      envoi depuis le cron côté API
+- [x] WebSocket vers `wss://…/ws/:username?token=` ; `new_articles` recharge les listes d'articles et les sources (`src/lib/realtime.ts`, `useRealtime`, regroupé sur 1 s)
+- [x] Fermer la socket en arrière-plan, reconnecter au retour (`AppState`) ; le token est renouvelé avant la connexion s'il est expiré
+- [x] Reconnexion avec backoff (1 s à 30 s, avec un peu de hasard), ping toutes les 25 s et reconnexion si rien n'est reçu en 60 s
+- [ ] Vérifié sur appareil : à faire de ton côté (ajouter une source, attendre le cron, voir la liste se mettre à jour)
+- [ ] (Optionnel, non commencé) Notifications push avec `expo-notifications` : table de tokens d'appareils et
+      envoi depuis le cron côté API. Hors périmètre tant que la décision « Push » n'est pas prise.
+
+Décisions de la phase :
+
+- L'API gère maintenant **plusieurs connexions par utilisateur** (web + mobile) : avant, une seconde connexion remplaçait la première, puis sa fermeture coupait la nouvelle.
+- Le token n'est vérifié qu'à l'ouverture (access token de 15 min) : une connexion déjà ouverte survit à son expiration, une reconnexion renouvelle le token d'abord.
+- Pas d'indicateur visuel de connexion : la liste se met simplement à jour.
 
 ## Phase 8 : finitions et release
 
