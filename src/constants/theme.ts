@@ -10,6 +10,8 @@ export const colors = {
   border: '#262B36',
   text: '#E8EAF0',
   textMuted: '#8B93A7',
+  /** Texte courant des articles (un cran plus doux que `text`). */
+  textBody: '#C9CEDA',
   accent: '#FF7A33',
   onAccent: '#12151C',
   new: '#5FD98A',
