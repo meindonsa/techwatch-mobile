@@ -17,3 +17,23 @@ export function extractResetToken(input: string): string {
     return match[1];
   }
 }
+
+const SOURCE_URL = /^https?:\/\/(([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z0-9]{2,}|localhost)(:\d+)?(\/.*)?$/;
+
+/** Ajoute `https://` quand l'adresse saisie n'a pas de protocole (« blog.exemple.com »). */
+export function normalizeSourceUrl(value: string): string {
+  const text = value.trim();
+  return /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(text) ? text : `https://${text}`;
+}
+
+/** Même règle que `isUrl` de la webapp : http(s), nom de domaine (ou localhost), port et chemin optionnels. */
+export function isSourceUrl(value: string): boolean {
+  if (!value.trim()) return false;
+  const url = normalizeSourceUrl(value);
+  try {
+    new URL(url);
+  } catch {
+    return false;
+  }
+  return SOURCE_URL.test(url);
+}
